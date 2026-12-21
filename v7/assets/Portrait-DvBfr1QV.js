@@ -1,1 +1,0 @@
-import{a as e,r as t}from"./people-Bn8dp4p9.js";import{r as n}from"./names-BJTMqjzj.js";import{Jt as r}from"./index-CFG1rw0z.js";function i({name:i,className:a=``}){let o=e(t[i]);return r(`span`,{className:`port ${a}`,"aria-hidden":`true`,children:o?r(`img`,{src:o,alt:``,loading:`lazy`,decoding:`async`,width:`512`,height:`512`},o):r(`b`,{children:n(i)})})}export{i as t};

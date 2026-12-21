@@ -1,1 +1,0 @@
-import{Jt as e,Kt as t,Yt as n,j as r}from"./index-CFG1rw0z.js";function i({href:t,children:n}){return e(`a`,{className:`ext`,href:t,target:`_blank`,rel:`noopener noreferrer`,children:n})}function a({href:i,title:a,text:o}){return n(t,{className:`cab rv`,to:i,children:[n(`span`,{children:[e(`b`,{children:a}),e(`span`,{children:o})]}),e(r,{})]})}export{i as n,a as t};

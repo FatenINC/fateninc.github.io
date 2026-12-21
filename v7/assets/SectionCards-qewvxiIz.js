@@ -1,0 +1,1 @@
+import{n as e,t}from"./grid-6rHPw3Qm.js";import{D as n,Ft as r,O as i,Qt as a}from"./index-B7SMElxw.js";function o({id:o,skip:s=[]}){let{lang:c}=r(),l=n(i.find(e=>e.id===o),c).items.filter(([e])=>!s.includes(e)),u=t(l.length);return a(`div`,{className:`tls`,children:l.map(([t,n,r,i],o)=>a(e,{to:t,title:n,text:r,icon:i,span:u[o]},t))})}export{o as t};

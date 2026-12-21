@@ -1,0 +1,1 @@
+import{Ft as e,Qt as t,Xt as n}from"./index-B7SMElxw.js";import{t as r}from"./PageBand-BGSLaLMM.js";function i(){let{t:i}=e();return t(r,{icon:`search-not-found`,title:i(`notFound.title`),cap:i(`notFound.cap`),children:t(`p`,{className:`lead`,children:t(n,{className:`btn blue big-btn`,to:`/`,children:i(`notFound.home`)})})})}export{i as default};

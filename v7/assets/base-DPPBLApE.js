@@ -1,0 +1,1 @@
+var e=/\/index\.html$/,t=/(?!^)\/+$/,n=`/v7/`.replace(/\/+$/,``),r=(e,t=n)=>`${t}${e}`;function i(e,t=n){return!t||e!==t&&!e.startsWith(`${t}/`)?e:e.slice(t.length)||`/`}function a(a,o=n){return r(i(a.replace(e,`/`),o).replace(t,``),o)}export{i,a as n,r,n as t};

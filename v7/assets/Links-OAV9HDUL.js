@@ -1,0 +1,1 @@
+import{$t as e,A as t,Qt as n,Xt as r}from"./index-B7SMElxw.js";function i({href:e,children:t}){return n(`a`,{className:`ext`,href:e,target:`_blank`,rel:`noopener noreferrer`,children:t})}function a({href:i,title:a,text:o}){return e(r,{className:`cab rv`,to:i,children:[e(`span`,{children:[n(`b`,{children:a}),n(`span`,{children:o})]}),n(t,{})]})}export{i as n,a as t};
