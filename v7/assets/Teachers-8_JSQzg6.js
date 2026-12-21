@@ -1,0 +1,1 @@
+import{t as e}from"./PageBand-DpnQCojV.js";import{t}from"./TileGrid-rp694sIF.js";import{i as n}from"./tiles-DY2llrKC.js";import{Jt as r}from"./index-CFG1rw0z.js";function i(){return r(e,{title:`Преподавателям`,cap:`Расписание групп, учебные планы, пособия, лаборатории и сборники.`,soft:!0,children:r(t,{tiles:n.teacher})})}export{i as default};

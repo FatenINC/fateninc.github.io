@@ -1,0 +1,1 @@
+var e=e=>e.split(` `).slice(0,2).map(e=>e[0]).join(``),t=e=>{let t=e.replace(`Кафедра `,``);return t.charAt(0).toUpperCase()+t.slice(1)},n=e=>{let[t]=e.split(`,`),n=t.replace(/^исполняющ\S+ обязанности/,`и.о.`);return n.charAt(0).toUpperCase()+n.slice(1)};export{n,e as r,t};

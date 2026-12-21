@@ -1,0 +1,8 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Страница не найдена</title>
+<meta name="viewport" content="width=device-width"><meta name="robots" content="noindex">
+<script>
+const page = location.pathname.replace(/^\/(latest|v\d+)(?=\/|$)/, '') || '/';
+if (!/^\/v7(\/|$)/.test(location.pathname))
+  location.replace('/v7' + page + location.search + location.hash);
+</script>
+<p>Страница не найдена. <a href="/v7/">Открыть сайт ФТИ</a></p></html>
