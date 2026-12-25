@@ -1,0 +1,1218 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ФТИ ПГУ — старый сайт и покрытие v7</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#1b2333;overflow-wrap:break-word}
+h1{line-height:1.2}h2{margin-top:2.5rem}a{color:#1d4ed8}.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{border:1px solid #d5dae3;padding:.5rem .6rem;text-align:left;vertical-align:top}th{background:#f3f5f9}code{overflow-wrap:anywhere}</style></head><body>
+<p><a href="index.html">← Общий итог 25.12</a></p>
+<h1>ФТИ ПГУ — старый сайт и покрытие v7</h1>
+<p>Срез: 25.12.2026, Europe/Chisinau. <a href="https://fti.spsu.ru/">Старый сайт</a> · <a href="https://fateninc.github.io/v7/">публичная v7</a> · <code>FatenINC/fti-site</code>, <code>origin/develop</code> = <code>94c0f758eed7fb070839c296bec3192717616d7c</code>; последняя правка <code>public/v7</code> — <code>d600b8a</code> (21.12 UTC / 22.12 EET). С главной, основного JS и выборки JSON (новости, альбомы, расписание, сессия, документы преподавателей) и модулей (тур и оплата) публичная раздача совпала побайтово. Предыдущий обход: страницы и ссылки, HTTP и HTML. Контент после 21.12 проверялся на живых списках, не по дате коммита.</p>
+<h2>Что важно до запуска</h2>
+<ol>
+<li><strong>Не отключать Joomla вместе с запуском v7.</strong> <a href="https://fateninc.github.io/v7/studentu/spravki/">Справки</a> уходят на <a href="https://fti.spsu.ru/studentu/zakaz-spravok-onlajn">старую страницу с Яндекс Формой</a>, <a href="https://fateninc.github.io/v7/abiturientu/tur/">тур</a> встраивает старые H5P, <a href="https://fateninc.github.io/v7/foto/">фотогалерея</a> не хранит снимки. Подробные количества и оставшиеся после отключения функции — ниже. Moodle-интеграцию не предлагаю добавлять: текущие внешние PDF-ссылки отдельно от входа в Moodle.</li>
+<li><strong>v7 не учитывает свежие зимние экзамены и расписание 2-го полугодия СПО.</strong> В <a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov">старой сессии</a> 37 PDF, в <a href="https://fateninc.github.io/v7/data/terms.json">v7</a> — 21 из них: отсутствуют 13 расписаний экзаменов ИТФ/ФИВТ/ФМФ, два файла зимней ГИА/консультаций ИТФ-заочников и зачёты ФМФ 4-го курса. В <a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/fspo">СПО</a> ещё четыре файла расписания второго полугодия, отсутствующие в <a href="https://fateninc.github.io/v7/data/schedule.json">v7</a>. Все 20 адресов живых PDF подтверждены по HTTP и сигнатуре. У v7 <a href="https://fateninc.github.io/v7/studentu/sroki/">пересдачи</a> из старой выборки, последняя дата записи — 10.10.2026.</li>
+<li><strong>Старая ссылка «Правила приёма ПГУ» отдаёт постороннее содержимое.</strong> <a href="https://fti.spsu.ru/abiturientu/pravila-prijoma">Путь в старых правилах</a> указан как <code>http://abitur.spsu.ru/rules</code>; при проверке итоговый адрес <code>https://abitur.spsu.ru/rules/</code> вернул HTTP 200 и страницу с заголовком про азартные игры. Причина не проверена. <a href="https://fateninc.github.io/v7/abiturientu/pravila/">В v7</a> эта кнопка открывает <a href="https://spsu.ru/">главную ПГУ</a>, а не проверенный документ с правилами. Все семь прямых PDF программ магистратуры с того же поддомена отдельно вернули HTTP 200 и сигнатуру <code>%PDF</code>.</li>
+<li><strong>Новости отстают на одну запись:</strong> из 271 старой новости перенесено 270; <a href="https://fti.spsu.ru/novosti-i-sobytiya/bolshe-razmyshlyat-chem-zauchivat-studencheskaya-konferentsiya-ko-dnyu-informatiki">конференции ко Дню информатики от 22.12</a> нет в <a href="https://fateninc.github.io/v7/data/news.json">каталоге v7</a>. Следующей за ней в обоих каталогах идёт <a href="https://fateninc.github.io/v7/novosti/n-7/">трансформация СПО, 17.12</a>. Более свежей, чем 22.12, в живом старом каталоге не найдено.</li>
+</ol>
+<p>Для релиза без интеграций сохранить старый хост, вывести актуальные PDF расписания и сессии и заменить кнопку «Правила приёма ПГУ» прямой ссылкой на <a href="https://abitur.spsu.ru/images/documents/732-OD-Pravila-1.pdf">опубликованный приказ на 2027–2028</a> (HTTP 200, учебный год подтверждён на первой странице PDF; название приказа сверено, условия приёма целиком не перепроверялись). Заказ справки можно вести прямо на Яндекс Форму, если команда отдельно проверит, что ссылка открывается у студента и форма принимает заявки.</p>
+<h2>Метод и границы</h2>
+<ul>
+<li>Серийные GET на Joomla с началом очередного запроса не чаще одного раза в 10 секунд: <code>Crawl-delay: 10</code> в <a href="https://fti.spsu.ru/robots.txt">robots.txt</a>. Проверены меню/подвал, внутренние ссылки, все 13 страниц списка новостей и список альбомов. <a href="https://fti.spsu.ru/sitemap.xml">sitemap.xml</a> — HTTP 404; ссылки на карту сайта в меню/подвале нет. Дубликаты Joomla, выдачи поиска с параметрами, вложения и варианты одной статьи по умолчанию не считаю отдельными разделами; дополнительные страницы тура разобраны отдельно.</li>
+<li><code>200</code> ниже — ответ HTML; не означает, что вложение существует или что форма/интерактивная панорама работают. POST и заявки не отправлялись, личный кабинет не использовался, код и сайты не менялись. У обычных страниц дата правки не опубликована; <code>Last-Modified</code> Joomla на проверенных динамических HTML совпадал со временем GET и <strong>не является редакционной датой</strong>. В таблице приведены даты/периоды содержимого там, где их видно.</li>
+<li>«Полностью» — для явно названного объёма данных/функции, не для всего соседнего раздела. «Частично» — собственный экран плюс неперенесённые элементы/другая функция. «Ссылка на старый сайт» включает прямой iframe со старого хоста. v7 изучена по публичным данным и сборке, не по браузерным пользовательским сессиям; отправка, воспроизведение тура и охват HTTP всех файлов не проверены.</li>
+<li>Предыдущий командный обход: report/data.json и crawl/state.json, файлы от 17.12.2026. Числа сайта на 25.12 не брались из архива, если доступно живое содержимое. Необойдённые варианты отмечены отдельно.</li>
+</ul>
+<h2>Перенос по разделам и функциям</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Старый раздел и фактическое содержимое</th>
+<th>v7 / статус</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://fti.spsu.ru/">Главная</a> — зимний слайдер, 5 новостей, вкладки по уровням, календарь событий, GTranslate, внешние сайты</td>
+<td><a href="https://fateninc.github.io/v7/">Главная</a> — <strong>частично</strong>: 16 программ, новый блок новостей и навигация, четыре языковых интерфейса; исходный слайдер и календарь событий Joomla не перенесены. Учебный календарь v7 — другая функция.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/poisk">Поиск</a> — Joomla Smart Search с логическими операторами, фразой и расширенными фильтрами</td>
+<td><a href="https://fateninc.github.io/v7/">Поиск в шапке v7</a> — <strong>частично</strong>: локальный поиск/переход к разделам, не эквивалент расширенной выдаче Joomla. <a href="https://fateninc.github.io/v7/assets/CommandSearch-B79NTcHC.js">Модуль</a>.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut">Институт</a> — директор, три заместителя, подразделения, <a href="https://moodle.spsu.ru/pluginfile.php/38799/mod_data/content/167993/%D0%9F%D0%BE%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BE%20%D0%A4%D0%A2%D0%98.pdf">Положение о ФТИ</a></td>
+<td><a href="https://fateninc.github.io/v7/institut/">Институт</a> — <strong>частично</strong>: директор, заместители, факультеты и кафедры есть; нет ссылки на положение.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/istoriya">История</a> — текст от основания факультета в 1990, колледж им. Гагарина, реорганизации</td>
+<td><a href="https://fateninc.github.io/v7/istoriya/">История</a> — <strong>частично</strong>, хронология/редакционная выжимка, не точная копия исходного текста.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety">Факультеты</a> — 4 факультета, деканаты, 8 кафедр, положения</td>
+<td><a href="https://fateninc.github.io/v7/fakultety/">Факультеты</a> — <strong>частично</strong>: все 4 и ссылки на 4 положения, но факультетские справочники заместителей/деканатов и полные тексты не полностью.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/kafedry">Кафедры</a> — 8 кафедр; профили, руководители, списки сотрудников, дисциплины, документы и ссылки на Moodle</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/">Кафедры</a> — <strong>частично</strong>: 8/8 и списки людей; документные таблицы сведены к УП/ООП/КУГ, 225 уникальных старых файлов вне набора. Ссылки на старые страницы кафедр сохранены.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/informatsiya-dlya-prepodavatelej">Информация для преподавателей</a> — УП/ООП/КУГ, вкладки по кафедрам, список старост и email групп</td>
+<td><a href="https://fateninc.github.io/v7/prepodavatelyam/">Преподавателям</a> → <a href="https://fateninc.github.io/v7/prepodavatelyam/dokumenty/">Документы</a> — <strong>частично</strong>: все 703 точных URL файлов, 236 записей с фильтрами; список старост и email групп не найден.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka">Наука</a> — хаб 5 подразделов</td>
+<td><a href="https://fateninc.github.io/v7/nauka/">Наука</a> — <strong>частично</strong>: исследования, кружки и сборники; нет отдельной страницы международной деятельности и старой карточки центра.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo">Международная деятельность</a> — текст о сотрудничестве, направления и ссылки организаций</td>
+<td><a href="https://fateninc.github.io/v7/nauka/issledovaniya/">Исследования и партнёры</a> — <strong>частично</strong>: список 6 партнёров, без исходной страницы и её внешних ссылок.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/nauchno-issledovatelskaya-deyatelnost">НИР</a> — 5 лабораторий/тем, «Вестник», 2 плана (2023/2024); на старом сайте подписи этих двух ссылок поменяны местами относительно имён файлов</td>
+<td><a href="https://fateninc.github.io/v7/nauka/issledovaniya/">Исследования</a> — <strong>частично</strong>: лаборатории, 2 исходных PDF с подписями по именам файлов; <a href="https://fateninc.github.io/v7/nauka/sborniki/">в сборниках</a> «Вестник» ведёт на старую страницу НИР, не на издание.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/studencheskie-nauchnye-kruzhki">Научные кружки</a> — 10 кружков в 2025–2026 и 10 PDF с планами</td>
+<td><a href="https://fateninc.github.io/v7/nauka/kruzhki/">Кружки</a> — <strong>частично</strong>: 10 карточек и пересказ планов, без 10 оригинальных PDF.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/sborniki-materialov-konferentsij-i-seminarov">Сборники</a> — 4 выпуска альманаха (2021, 2024–2026), сборник 2025, правила оформления</td>
+<td><a href="https://fateninc.github.io/v7/nauka/sborniki/">Сборники</a> — <strong>полностью по 6 PDF</strong>, но файлы остаются на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/nauchno-metodicheskij-tsentr-po-astronomii-i-fizike">Центр астрономии</a> — руководитель, адрес, сотрудники, «Положение», переход на сайт центра</td>
+<td><a href="https://fateninc.github.io/v7/kontakty/">Контакты</a> + <a href="https://observatory.spsu.ru/">внешний сайт</a> — <strong>частично</strong>: телефон, имя и почта есть; собственная страница со списком сведений/положением отсутствует.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu">Абитуриенту</a> — правила, экзамены, направления, FAQ, тур, чат-бот, новости</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/">Абитуриенту</a> — <strong>частично</strong>, все главные темы, кроме пустого аудиогида; оригиналы документов/вопросы ниже. Чат-бот сохранён в <a href="https://fateninc.github.io/v7/abiturientu/pravila/">правилах</a>.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/pravila-prijoma">Правила приёма</a> — 3 списка документов PDF (у СПО в имени 2025), DOCX графика, правила ПГУ и бот</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/pravila/">Как поступить</a> — <strong>частично</strong>: 3/3 PDF и интерактивный список; DOCX нет, часы на странице заданы вручную (соответствие DOCX не проверено); кнопка правил ведёт на главную ПГУ.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/programmy-vstupitelnykh-ispytanij">Вступительные испытания</a> — общий PDF ФТИ (<code>Prog_fti_2024.pdf</code>) и 7 программ магистратуры</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/ispytaniya/">Испытания</a> — <strong>полностью по 8 ссылкам</strong>, добавлена таблица предметов бакалавриата; актуальность 2024 для нового набора не подтверждена.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/chasto-zadavaemye-voprosy">FAQ</a> — аккредитация, разница уровней, диплом, профили и условия</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/">FAQ в «Абитуриенту»</a> — <strong>частично</strong>, своя подборка на 13 вопросов; например, нет отдельного старого ответа о преимуществах бакалавриата и о внешнем виде диплома.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki">Направления</a> — 9 бакалавриата, 3 магистратуры, 4 СПО, пустой <a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/spetsialitet">специалитет</a></td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/">Направления</a> — <strong>полностью по 16 кодам</strong>, <strong>частично по деталям</strong>: тексты переработаны и карточки ссылаются на оригиналы; пустая категория специалитета отсутствует, это не потеря программы.</td>
+</tr>
+<tr>
+<td><a href="http://olympiada.spsu.ru/">Олимпиада ПГУ</a> из меню абитуриента</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/">Абитуриенту</a> — <strong>полностью как внешняя ссылка</strong> на <a href="https://olympiada.spsu.ru/">живой сайт олимпиад</a>.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom">Знакомство с институтом</a> — два перехода. <a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/audiogid">Аудиогид</a> вернул 200, пустой <code>articleBody</code>, нет <code>&lt;audio&gt;</code>, iframe либо ссылки на звуковой файл</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/">Абитуриенту</a> — <strong>частично</strong> (тур), <strong>нет</strong> (аудиогид; переносить на момент обхода нечего).</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur">Старый тур</a> — 9 сцен в меню плюс обзор H5P <code>2</code> и ещё 3 статьи (см. ниже)</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">Тур</a> — <strong>ссылка на старый сайт / частично по охвату</strong>: 9 iframe по выбору, используют Joomla <code>com_h5p</code>. Обзор и 3 дополнительные сцены отсутствуют.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu">Студенту</a> — хаб расписания, справок, ГИА, пособий, календаря и воспитательной работы</td>
+<td><a href="https://fateninc.github.io/v7/studentu/">Студенту</a> — <strong>частично</strong>: основные разделы есть, подробности/оригиналы и зависимость справок ниже.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/informatsiya">Информация</a> — распорядок, порядок оплаты и тарифы 2025/2026, студенческие объявления</td>
+<td><a href="https://fateninc.github.io/v7/studentu/spravki/">Справки и оплата</a> — <strong>полностью по 4 документам</strong>, <strong>частично по разделу</strong>: нет исходного блока объявлений рядом; добавлен конструктор назначения платежа без отправки данных.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/zakaz-spravok-onlajn">Заказ справок</a> — Яндекс Форма и выдача в 202: будни 08:00–15:00, перерыв 12:00–13:00, студенческий, без долгов, другие виды лично</td>
+<td><a href="https://fateninc.github.io/v7/studentu/spravki/">Справки</a> — <strong>ссылка на старый сайт</strong>. Памятка повторена, но кнопка открывает старую страницу, не <a href="https://forms.yandex.ru/u/673d8d70d046888530ae341f/?iframe=1">Яндекс Форму напрямую</a>. GET формы — 200 HTML, приём заявки не проверен.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij">Расписание занятий</a> — файлы всех 4 факультетов, очная и заочная формы, постоянные/временные варианты</td>
+<td><a href="https://fateninc.github.io/v7/studentu/raspisanie/">Расписание</a> — <strong>частично</strong>: 55 групп, 31/52 PDF-источников; вне набора 17 временных файлов и все 4 файла второго полугодия СПО.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov">Зачёты и экзамены</a> — по 4 факультетам, зима 2026–2027</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sessiya/">Сессия</a> — <strong>частично</strong>: 246 событий; покрыт 21/37 PDF. Перечень 16 пропусков — ниже.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zvonkov">Расписание звонков</a> — 8 пар ВО, 8 пар СПО/НПО, две смены</td>
+<td><a href="https://fateninc.github.io/v7/studentu/">Студенту → Звонки вуза и колледжа</a> — <strong>полностью по времени 16 пар</strong>; v7 добавляет индикатор текущего времени.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya">График проведения</a> и <a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej">ликвидация задолженностей</a> — файлы по 4 факультетам</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">Курсовые и пересдачи</a> — <strong>частично</strong>: 8/8 PDF графиков, 2/8 PDF задолженностей; 720 модульных записей, 29 курсовых, 112 записей по долгам (см. срез дат ниже).</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya">ГИА</a> → <a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/raspisanie-gia">расписание</a> и <a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia">программы</a> — расписание выводит общий список зимних сессий; 8 кафедральных страниц программ пустые (заголовки, без файлов)</td>
+<td><a href="https://fateninc.github.io/v7/studentu/gia/">Аттестация</a> — <strong>частично</strong>: квалификационные экзамены/консультации СПО, часть общей сессии вынесена отдельно; старые пустые страницы программ не перенесены. Расписание ГИА ВО на лето 2027 не обнаружено.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/uchebno-metodicheskie-posobiya">Учебно-методические пособия</a> — 201 ссылка на Moodle</td>
+<td><a href="https://fateninc.github.io/v7/studentu/posobiya/">Пособия</a> — <strong>частично</strong>, 200/201 URL. Нет нового пособия ВПМИ по дифференциальным уравнениям. Хранение файлов и возможная авторизация — у Moodle.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/kalendarnyj-grafik-uchebnogo-protsessa">Календарный график</a> — 5 файлов на 2026–2027: очная/заочная/СПО, чётность, межсессионная работа</td>
+<td><a href="https://fateninc.github.io/v7/studentu/kalendar/">Календарь</a> — <strong>полностью по 5 PDF</strong> и добавлена визуализация, но все 5 URL остаются на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/vospitatelnaya-rabota">Воспитательная работа</a> — два PDF: план и список кураторов/старост, оба 2024–2025</td>
+<td><a href="https://fateninc.github.io/v7/studentu/vospitatelnaya/">Внеучебная работа</a> — <strong>частично</strong>: план, контакт руководителя, краткая лента; нет исходного списка кураторов/старост.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/shkolnikam">Школьникам</a> — платная Школа программирования 8–11 классов, 6 курсов и встроенная регистрация</td>
+<td><a href="https://fateninc.github.io/v7/shkolnikam/">Школьникам</a> — <strong>частично</strong>: компактные карточки, прямая <a href="https://forms.yandex.ru/u/6ad865cb4a052d8a4aebc1b9/">ссылка на ту же форму</a> и «Подробнее на сайте ФТИ»; GET формы — 200 HTML, запись не проверена.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/zadat-vopros">Задать вопрос</a> — Phoca Guestbook, POST, имя/сообщение/арифметическая CAPTCHA, FAQ, опубликованных записей нет</td>
+<td><a href="https://fateninc.github.io/v7/kontakty/#vopros">Контакты → вопрос</a> — <strong>частично/заменено</strong>: <code>mailto:</code> с полями и темой, требуется почтовая программа и ручная отправка; v7 сообщения не принимает и гостевую книгу не воспроизводит. <a href="https://fateninc.github.io/v7/assets/ContactForm-DflhfPbO.js">Модуль формы</a>.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/kontakty">Контакты</a> — 14 записей (дирекция, 4 факультета, 8 кафедр, центр); местные телефоны, email, кабинеты</td>
+<td><a href="https://fateninc.github.io/v7/kontakty/">Контакты</a> — <strong>частично</strong>: 6 строк (без 8 кафедр в единой таблице), кафедральные контакты отдельно; карта и маршрутизация добавлены. Дирекция и факультеты также в <a href="https://fateninc.github.io/v7/institut/">институте</a>.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/novosti-i-sobytiya">Новости</a> — 271 карточка, публикации 10.04.2023–22.12.2026</td>
+<td><a href="https://fateninc.github.io/v7/novosti/">Новости</a> — <strong>частично</strong>: 270 из 271, дата последней 17.12.2026; тексты локальные, фото удалённые.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya">Фотогалерея</a> — 12 альбомов, самый ранний «Июнь 2024», свежий «Ноябрь 2025» по датам фотографий/подписям; даты публикации в списке не выведены</td>
+<td><a href="https://fateninc.github.io/v7/foto/">Фото</a> — <strong>частично</strong>: 12/12 альбомов, 214 записей фото, фильтры; фото/миниатюры берутся со старого сайта.</td>
+</tr>
+</tbody></table></div>
+<h2>Точечные сверки</h2>
+<h3>Люди, структура, контакты</h3>
+<ul>
+<li><p><a href="https://fti.spsu.ru/kontakty">Контакты Joomla</a> и <a href="https://fateninc.github.io/v7/assets/contacts-YiZ0E23X.js">контакты v7</a>: основной <code>(+373) 533-74342</code>, <code>ftidir@spsu.ru</code>, Тирасполь, Восстания, 2а совпадают. На <a href="https://fti.spsu.ru/institut">старой карточке директора</a> — корпус 8, <strong>строение 3В</strong>, каб. 202, вт/чт 14:00–16:00; <a href="https://fateninc.github.io/v7/assets/Institute-Bj9xJwGh.js">v7</a> оставляет <strong>строение 3</strong>, часы и кабинет совпадают. У корпуса 2 исходный адрес «25 Октября, 128»; <a href="https://fateninc.github.io/v7/kontakty/">маршруты v7</a> вынесены на карту. Общий номер дирекции не подменять номером заведующего кафедрой (Калошин также заведующий ЭЭ, <code>533-72655</code>).</p>
+</li>
+<li><p><a href="https://fti.spsu.ru/institut">Дирекция</a> ↔ <a href="https://fateninc.github.io/v7/institut/">дирекция v7</a>: Данила Калошин; заместители Наталья Луценко (воспитательная работа), Светлана Помян (учебно-методическая), Юлия Столяренко (наука/инновации). <a href="https://fateninc.github.io/v7/kontakty/">Справочник v7</a> сохраняет четыре фамилии руководителей факультетов: Александр Готеляк (ИТФ, <code>533-74342</code>), Татьяна Бордя (ФИВТ, <code>533-73762</code>), Елена Лукашевич (ФСПО, <code>533-92145</code>), Ольга Васильева (ФМФ, <code>533-74372</code>); центр — Александр Выхристенко, <code>533-79589</code>. Это совпадение опубликованных справочников, не проверка фактических назначений на дату.</p>
+</li>
+<li><p><a href="https://fti.spsu.ru/institut/kafedry">Кафедры Joomla</a> ↔ <a href="https://fateninc.github.io/v7/kafedry/">кафедры v7</a>: ИТФ — ЭЭ/ИТМ, ФИВТ — ИТ/ПОВТ, ФСПО — ИКТС/ЭЭМ, ФМФ — ВПМИ/ФФЭСС. Старые URL двух переименованных кафедр (АТПК и ЭО) сохранены как источники карточек ИТМ/ЭЭМ. Таблицы «преподавательский состав и сотрудники» совпали по именам на всех 8 кафедрах: ЭЭ 5, ИТМ 14, ИТ 11, ПОВТ 10, ИКТС 5, ЭЭМ 12, ВПМИ 11, ФФЭСС 20; <strong>88 строк / 85 уникальных ФИО</strong> при нормализации <code>ё/е</code>, регистра и пробелов. Это не число одних преподавателей и не штат института: включены сотрудники таблиц; отдельные карточки заведующих не прибавлены. <a href="https://fateninc.github.io/v7/assets/people-BryZLczS.js">Данные v7</a>.</p>
+</li>
+<li><p>Коды <a href="https://fti.spsu.ru/">старой главной</a> и <a href="https://fateninc.github.io/v7/napravleniya/">каталога v7</a> совпали: бакалавриат <code>01.03.02</code>, <code>09.03.01</code>, <code>09.03.02</code>, <code>09.03.04</code>, <code>11.03.02</code>, <code>13.03.02</code>, <code>15.03.04</code>, <code>23.03.03</code>, <code>44.03.05</code>; магистратура <code>09.04.02</code>, <code>13.04.02</code>, <code>23.04.03</code>; СПО <code>09.02.01</code>, <code>13.02.07</code>, <code>13.02.13</code>, <code>15.02.18</code>. Для <code>13.02.13</code> старый slug начинается <code>13-02-11</code>, но в названии/карточке правильный новый код. Семь PDF испытаний магистратуры — не семь действующих программ приёма ФТИ: <a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/magistratura">каталог</a> показывает три.</p>
+</li>
+<li><p>В <a href="https://fti.spsu.ru/institut/fakultety/fiziko-matematicheskij-fakultet/kafedra-fundamentalnoj-fiziki-elektroniki-i-sistem-svyazi">контакте ФФЭСС</a> два телефона (<code>533-79510</code>, <code>533-79526</code>), <a href="https://fateninc.github.io/v7/kafedry/ffess/">в v7</a> только первый. У других семи заведующих основной телефон и почта совпадают по <a href="https://fateninc.github.io/v7/assets/departments-B2cZk_dc.js">данным кафедр v7</a>.</p>
+</li>
+<li><p>Пример точечной сверки карточек: у <a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/09-03-04-programmnaya-inzheneriya">программной инженерии 09.03.04</a> и <a href="https://fateninc.github.io/v7/napravleniya/09-03-04/">её карточки v7</a> совпали профиль, 4 года очно / 4 года 6 месяцев заочно, бюджет и договор очно / договор заочно, набор экзаменов. У старой карточки отдельно прописаны язык, квалификация и развёрнутое описание; у v7 другое описание и добавлен учебный план.</p>
+</li>
+</ul>
+<h3>Цена</h3>
+<p><a href="https://fti.spsu.ru/studentu/informatsiya">Старая информация</a> и <a href="https://fateninc.github.io/v7/abiturientu/#cost">v7</a> ведут к одному <a href="https://spsu.ru/images/files/sveden/Stoimost-obuch_03_11_2025.pdf">приказу ПГУ, таблица №10</a>, вступившему в силу 01.01.2026. <a href="https://fateninc.github.io/v7/assets/admissions-Bx9zq2q4.js">Числа v7</a> сверены с PDF:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Тариф (руб. ПМР, год)</th>
+<th align="right">Очная</th>
+<th align="right">Заочная/очно-заочная</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ВПО, кроме педагогики</td>
+<td align="right">13 684</td>
+<td align="right">6 842</td>
+</tr>
+<tr>
+<td>Педагогическое образование</td>
+<td align="right">9 837</td>
+<td align="right">4 918</td>
+</tr>
+<tr>
+<td>СПО</td>
+<td align="right">6 742</td>
+<td align="right">—</td>
+</tr>
+</tbody></table></div>
+<p>Совпали разбивки: ВПО 4 561 + 9 123 очно / 2 281 + 4 561 заочно; педагогика 3 279 + 6 558 / 1 639 + 3 279; СПО 2 247 + 4 495. Это <strong>предельные тарифы на 2026 для граждан ПМР</strong>, не подтверждение цены нового набора 2027 и не договорная стоимость за весь срок. В v7 итог за срок вычислен умножением действующего тарифа; суммы на будущие годы не гарантированы. <a href="https://fateninc.github.io/v7/assets/PriceTable-8q99X4e6.js">Расчёт v7</a>.</p>
+<h3>Документы, расписание, новости, фото</h3>
+<ul>
+<li><a href="https://fti.spsu.ru/institut/fakultety">Кафедральные страницы</a> дали 928 уникальных URL вложений, из них 703 ровно совпали с <a href="https://fateninc.github.io/v7/data/teacher-docs.json">каталогом v7</a>: 236 строк УП/ООП/КУГ. 225 старых вложений вне набора (219 PDF, 4 DOC, 2 DOCX), в том числе пособие 2026 года по дифференциальным уравнениям на <a href="https://fti.spsu.ru/institut/fakultety/fiziko-matematicheskij-fakultet/kafedra-vysshej-i-prikladnoj-matematiki-i-informatiki">ВПМИ</a>, добавленное после командного обхода. Не суммировать эти 703 повторно с отдельной <a href="https://fti.spsu.ru/institut/informatsiya-dlya-prepodavatelej">старой страницей преподавателей</a>, где те же URL. В общем <a href="https://fateninc.github.io/v7/data/manuals.json">каталоге пособий v7</a> 200/201: отсутствует тот же <a href="https://moodle.spsu.ru/pluginfile.php/31712/mod_data/content/2310053/%D0%94%D0%B8%D1%84%D1%84%D0%B5%D1%80%D0%B5%D0%BD%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D1%83%D1%80%D0%B0%D0%B2%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F.pdf">PDF ВПМИ</a>.</li>
+<li><a href="https://fateninc.github.io/v7/data/schedule.json">Расписание v7</a>: ИТФ 14 групп, ФИВТ 15, ФМФ 10, СПО 16. Покрыт 31/52 URL: вне набора 17 с «врем» в именах и 4 новых PDF 2-го полугодия СПО. Это не число отсутствующих групп. Для <a href="https://moodle.spsu.ru/pluginfile.php/40489/mod_data/content/2307801/1%20%D0%BA%D1%83%D1%80%D1%81%20%D0%A4%D0%A1%D0%9F%D0%9E_.pdf">файла 1 курса СПО</a> внутри подтверждён «2 семестр, 2026–2027», метаданные PDF от 21.12, остальные 3 имеют такие же метки в разделе.</li>
+<li><a href="https://fateninc.github.io/v7/data/terms.json">Сессия/сроки v7</a>: 246 записей сессии (26.10.2026–14.01.2027), 720 модульных (12.10.2026–13.01.2027), 29 курсовых (14.11.2026–08.01.2027), 112 долгов (видимые даты 15.06–10.10.2026). Это диапазоны дат контента, не дата публикации PDF. Среди 16 непокрытых URL: <a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/itf">ИТФ</a> — экзамены 1–4 курс бакалавриата и 4 курс специалитета плюс два PDF зимней ГИА и консультаций 5 курса заочно; <a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/fiivt">ФИВТ</a> — четыре PDF экзаменов; <a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/fmf">ФМФ</a> — четыре PDF экзаменов и PDF зачётов 4 курса. У последнего Joomla теперь ссылается на имя с подчёркиванием <code>Расписание зачётов ФМФ 4 курс_.pdf</code> (HTTP 200); адрес из командного обхода без подчёркивания сейчас 404, в v7 нет ни одного. <a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308489/%D0%98%D0%A2%D0%A4%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%201%20%D0%BA%D1%83%D1%80%D1%81.pdf">PDF ИТФ 1-го курса</a> имеет метаданные от 22.12 EET.</li>
+<li><a href="https://fti.spsu.ru/novosti-i-sobytiya">Новости — первая страница</a> и <a href="https://fti.spsu.ru/novosti-i-sobytiya?start=264">последняя</a>: 12×22 + 7 = <strong>271 уникальная статья</strong>. Нижняя дата по <code>datePublished</code> — <a href="https://fti.spsu.ru/novosti-i-sobytiya/kontsert-ko-dnyu-profsoyuznika">10.04.2023, «Концерт ко Дню профсоюзника»</a>, верхняя — <a href="https://fti.spsu.ru/novosti-i-sobytiya/bolshe-razmyshlyat-chem-zauchivat-studencheskaya-konferentsiya-ko-dnyu-informatiki">22.12.2026, студенческая конференция</a>. <a href="https://fateninc.github.io/v7/data/news.json">Каталог v7</a>: 270 slug, 270 файлов текстов, все 270 совпадают с текущими slug Joomla; последний материал v7 — 17.12, далее 16.12 (цифровая грамотность) и 10.12 (MathCat). Номерные <code>n-…</code> — альтернативные маршруты, не добавочные статьи.</li>
+<li><a href="https://fti.spsu.ru/fotogalereya">Альбомы Joomla</a> ↔ <a href="https://fateninc.github.io/v7/data/albums.json">данные v7</a>: 2025 — февраль, март, апрель, июнь, сентябрь, октябрь, ноябрь; 2024 — июнь, сентябрь, октябрь, ноябрь, декабрь. Выборка: <a href="https://fti.spsu.ru/fotogalereya/noyabri-2025">ноябрь 2025</a> и <a href="https://fti.spsu.ru/fotogalereya/iyun">июнь 2024</a>; в v7 37 и 27 записей фотографий соответственно. Даты в исходных путях фотографий не являются датой публикации альбома.</li>
+</ul>
+<h2>Если <code>fti.spsu.ru</code> отключить</h2>
+<p>Подсчёт — <strong>уникальные возможные адреса</strong>, не количество запросов при открытии одной страницы. Для изображений сравнивались пути в <code>news.json</code>, 270 <code>news/*.json</code>, <code>albums.json</code> и код компонентов; миниатюры/оригиналы считаются отдельно, совпадения между списком и статьёй сведены.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Тип</th>
+<th align="right">Сколько в v7 с <code>fti.spsu.ru</code></th>
+<th>Последствие</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Фото и миниатюры</td>
+<td align="right"><strong>5 091 адрес</strong>: 2 565 в полях оригиналов, 2 539 в полях миниатюр, 13 общих (объединение)</td>
+<td>Список новостей теряет удалённые обложки, статьи — удалённые фото, галерея — 214 фотозаписей со ссылками на миниатюру и оригинал. Текст новостей, список альбомов, 7 локальных фото WebP (в т.ч. три обложки главной) и 58 локальных портретов остаются. <code>NewsPhoto</code> сначала использует миниатюру и при ошибке пробует оригинал; отключение Joomla ломает оба. <a href="https://fateninc.github.io/v7/data/news.json">Каталог</a> · <a href="https://fateninc.github.io/v7/data/albums.json">альбомы</a> · <a href="https://fateninc.github.io/v7/assets/NewsPhoto-D0oCRiNS.js">код фото</a>.</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td align="right"><strong>18 уникальных</strong>: 4 приём/испытания, 8 наука и сборники, 6 учебный календарь и воспитательный план</td>
+<td>Перестают открываться документы; тексты, чек-лист, инфографика и календарь v7 остаются. Moodle-пособия/планы, тарифы <code>spsu.ru</code> и 7 PDF <code>abitur.spsu.ru</code> не зависят <strong>напрямую</strong> от Joomla. <a href="https://fateninc.github.io/v7/assets/admissions-Bx9zq2q4.js">Приём</a> · <a href="https://fateninc.github.io/v7/assets/checklists-BqgcrolJ.js">испытания</a> · <a href="https://fateninc.github.io/v7/assets/publications-DJAM-0d6.js">наука</a> · <a href="https://fateninc.github.io/v7/assets/studyYear-BOYqxD-f.js">учебный год</a>.</td>
+</tr>
+<tr>
+<td>Форма</td>
+<td align="right"><strong>1</strong> переход на посредника Joomla; <strong>0</strong> POST и form action на <code>fti.spsu.ru</code> из самой v7</td>
+<td>Кнопка заказа справки перестаёт вести к форме, хотя прямой адрес Яндекс Формы — другой хост. Регистрация школьников остаётся прямой ссылкой на Яндекс, а обратная связь — <code>mailto:</code> (зависит от внешней почты, не от Joomla HTTP). <a href="https://fateninc.github.io/v7/assets/payments-ynPZPzNc.js">Справки</a> · <a href="https://fateninc.github.io/v7/assets/Schoolkids-ByIFUMqx.js">школьникам</a>.</td>
+</tr>
+<tr>
+<td>Тур/H5P</td>
+<td align="right"><strong>9</strong> адресов iframe/«На весь экран»: <code>id=4,5,7,8,9,3,6,10,16</code></td>
+<td>Все девять панорам пропадают; интерфейс выбора сцен остаётся. <a href="https://fateninc.github.io/v7/assets/Tour-CrBj-rGL.js">Маршрут и URL <code>com_h5p</code></a>.</td>
+</tr>
+<tr>
+<td>Старые HTML-источники</td>
+<td align="right"><strong>299</strong> адресов, включая адрес заказа справок: 270 новостей, 16 программ, 8 кафедр, по одному для главной, факультетов, школы, страницы НИР и справок</td>
+<td>Не открываются ссылки «Источник»/«Подробнее» и вход к справкам; сами каталоги/карточки v7 продолжают открываться. Из 299 адресов 298 — навигационные ссылки за вычетом справок, уже показанных отдельно. <a href="https://fateninc.github.io/v7/assets/index-B7SMElxw.js">Основной JS</a> · <a href="https://fateninc.github.io/v7/assets/programs-CmJFcYHW.js">программы</a> · <a href="https://fateninc.github.io/v7/assets/departments-B2cZk_dc.js">кафедры</a>.</td>
+</tr>
+</tbody></table></div>
+<p>Обзорная панорама старого тура <code>id=2</code> (DOM <code>iframe[data-content-id=&quot;2&quot;]</code>) не входит в v7. В предыдущем обходе дополнительно нашли отличающиеся H5P <code>11</code>, <code>14</code>, <code>15</code>: <a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur?view=article&id=189:planetarij-nauchno-metodicheskogo-tsentrp-gou-pgu-im-t-g-shevchenko-2&catid=28">планетарий — вторая сцена</a>, <a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur?view=article&id=192:otskit-it-kvantum-kovorking&catid=28">ИТ-Квантум: коворкинг</a>, <a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur?view=article&id=193:otskit-it-kvantum-it-kvantum&catid=28">ИТ-Квантум</a>. Дубликаты URL Joomla с тем же H5P id не прибавлялись; актуальность этих трёх вне главного меню отдельно отмечена в описи.</p>
+<p>Внешние ссылки: <a href="https://spsu.ru/">ПГУ</a> — HTTP 200 и официальный заголовок; <a href="https://olympiada.spsu.ru/">олимпиада</a> — 200 и профильный заголовок; <a href="https://observatory.spsu.ru/">обсерватория</a> перенаправляет на <a href="https://observatory.spsupgu.org/">новый адрес центра</a>, 200; <a href="https://t.me/PguTelegramChatBot">Telegram-бот</a> сохранён, работа бота не проверена. Ссылки на партнёров и сторонние статьи из старого HTML не считались мигрированными только из-за наличия названий. Предыдущий обход также фиксировал 404 у пяти ссылок на карточки Moodle (не путать с файлами), 403 у Wiley и отсутствие ответа у Phoca/Келдыша; это <strong>не текущие</strong> HTTP-статусы, см. исходный протокол.</p>
+<h2>Поадресная опись меню и внутренних страниц</h2>
+<p>Документом считается ссылка на PDF, Office/ODF, RTF или архив из основной области; URL нормализованы по хосту, декодированному пути и query (HTTP/HTTPS-дубли сведены). Это счёт ссылок, не обещание, что все файлы скачиваются. Дата — период материала, а не HTTP <code>Last-Modified</code>.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>URL и фактический тип старой страницы</th>
+<th>HTTP / дата содержимого / файлов</th>
+<th>URL v7</th>
+<th>Покрытие</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://fti.spsu.ru/">ФТИ</a>: Главная: слайдер Smart Slider 3, лента из 5 свежих новостей, вкладки направлений подготовки (бакалавриат, магистратура, специалитет, СПО), календарь событий на jQuery UI Datepicker, мегаменю, переводчик GTranslate, подвал с навигацией.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/">/</a></td>
+<td><strong>частично</strong>. Лента, 16 программ и контакты есть; нет слайдера и календаря событий Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/poisk">Поиск</a>: Поиск по сайту через Smart Search (com_finder): GET-форма с автодополнением Awesomplete и фильтром дат.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/">/</a></td>
+<td><strong>частично</strong>. Локальный поиск вместо расширенного поиска Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut">Институт</a>: Обзор института: описание, руководство, таблицы контактов, ссылки на факультеты и документы.</td>
+<td>200; не указана; 1</td>
+<td><a href="https://fateninc.github.io/v7/institut/">/institut/</a></td>
+<td><strong>частично</strong>. Руководство и структура; нет положения.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/istoriya">История</a>: Текстовая статья об истории института.</td>
+<td>200; события 1990–2023 (не дата правки); 0</td>
+<td><a href="https://fateninc.github.io/v7/istoriya/">/istoriya/</a></td>
+<td><strong>частично</strong>. Выжимка вместо полного текста.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety">Факультеты</a>: Список четырёх факультетов карточками с фото.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/fakultety/">/fakultety/</a></td>
+<td><strong>частично</strong>. Списки факультетов совпали, оформление и детализация изменены.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/inzhenerno-tekhnicheskij-fakultet">Инженерно-технический факультет</a>: Страница факультета: описание, декан, контакты, список кафедр.</td>
+<td>200; не указана; 1</td>
+<td><a href="https://fateninc.github.io/v7/fakultety/itf/">/fakultety/itf/</a></td>
+<td><strong>частично</strong>. Декан, кафедры и положение; сокращены текст и контакты подразделений.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/inzhenerno-tekhnicheskij-fakultet/kafedra-elektroenergetiki-i-elektrotekhniki">Кафедра электроэнергетики и электротехники</a>: Страница кафедры: состав преподавателей, дисциплины, учебно-методические материалы (PDF на сайте и ссылки на Moodle).</td>
+<td>200; не указана; 102</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/ee/">/kafedry/ee/</a></td>
+<td><strong>частично</strong>. Руководитель и состав есть; сокращён блок документов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/inzhenerno-tekhnicheskij-fakultet/kafedra-avtomatizirovannykh-tekhnologij-i-promyshlennykh-kompleksov">Кафедра индустриальных технологий и машиноведения</a>: Страница кафедры: состав преподавателей, дисциплины, учебно-методические материалы (PDF на сайте и ссылки на Moodle).</td>
+<td>200; не указана; 210</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/itm/">/kafedry/itm/</a></td>
+<td><strong>частично</strong>. Руководитель и состав есть; сокращён блок документов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fakultet-informatiki-i-vychislitelnoj-tekhniki">Факультет информатики и вычислительной техники</a>: Страница факультета: описание, декан, контакты, список кафедр.</td>
+<td>200; не указана; 1</td>
+<td><a href="https://fateninc.github.io/v7/fakultety/fivt/">/fakultety/fivt/</a></td>
+<td><strong>частично</strong>. Декан, кафедры и положение; сокращены текст и контакты подразделений.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fakultet-informatiki-i-vychislitelnoj-tekhniki/kafedra-informatsionnykh-tekhnologij">Кафедра информационных технологий</a>: Страница кафедры: состав преподавателей, дисциплины, учебно-методические материалы (PDF на сайте и ссылки на Moodle).</td>
+<td>200; не указана; 116</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/it/">/kafedry/it/</a></td>
+<td><strong>частично</strong>. Руководитель и состав есть; сокращён блок документов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fakultet-informatiki-i-vychislitelnoj-tekhniki/kafedra-programmnogo-obespecheniya-vychislitelnoj-tekhniki">Кафедра программного обеспечения вычислительной техники</a>: Страница кафедры: состав преподавателей, дисциплины, учебно-методические материалы (PDF на сайте и ссылки на Moodle).</td>
+<td>200; не указана; 69</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/povt/">/kafedry/povt/</a></td>
+<td><strong>частично</strong>. Руководитель и состав есть; сокращён блок документов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fakultet-srednego-professionalnogo-obrazovaniya">Факультет среднего профессионального образования</a>: Страница факультета: описание, декан, контакты, список кафедр.</td>
+<td>200; не указана; 1</td>
+<td><a href="https://fateninc.github.io/v7/fakultety/fspo/">/fakultety/fspo/</a></td>
+<td><strong>частично</strong>. Декан, кафедры и положение; сокращены текст и контакты подразделений.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fakultet-srednego-professionalnogo-obrazovaniya/kafedra-integrirovannykh-kompyuternykh-tekhnologij-i-sistem">Кафедра интегрированных компьютерных технологий и систем</a>: Страница кафедры: состав преподавателей, дисциплины, учебно-методические материалы (PDF на сайте и ссылки на Moodle).</td>
+<td>200; не указана; 36</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/ikts/">/kafedry/ikts/</a></td>
+<td><strong>частично</strong>. Руководитель и состав есть; сокращён блок документов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fakultet-srednego-professionalnogo-obrazovaniya/kafedra-elektrotekhnicheskogo-oborudovaniya">Кафедра электроэнергетики и машиностроения</a>: Страница кафедры: состав преподавателей, дисциплины, учебно-методические материалы (PDF на сайте и ссылки на Moodle).</td>
+<td>200; не указана; 111</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/eem/">/kafedry/eem/</a></td>
+<td><strong>частично</strong>. Руководитель и состав есть; сокращён блок документов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fiziko-matematicheskij-fakultet">Физико-математический факультет</a>: Страница факультета: описание, декан, контакты, список кафедр.</td>
+<td>200; не указана; 1</td>
+<td><a href="https://fateninc.github.io/v7/fakultety/fmf/">/fakultety/fmf/</a></td>
+<td><strong>частично</strong>. Декан, кафедры и положение; сокращены текст и контакты подразделений.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fiziko-matematicheskij-fakultet/kafedra-vysshej-i-prikladnoj-matematiki-i-informatiki">Кафедра высшей и прикладной математики и информатики</a>: Страница кафедры: состав преподавателей, дисциплины, учебно-методические материалы (PDF на сайте и ссылки на Moodle).</td>
+<td>200; не указана; 153</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/vpmi/">/kafedry/vpmi/</a></td>
+<td><strong>частично</strong>. Руководитель и состав есть; сокращён блок документов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/fakultety/fiziko-matematicheskij-fakultet/kafedra-fundamentalnoj-fiziki-elektroniki-i-sistem-svyazi">Кафедра фундаментальной физики, электроники и систем связи</a>: Страница кафедры: состав преподавателей, дисциплины, учебно-методические материалы (PDF на сайте и ссылки на Moodle).</td>
+<td>200; не указана; 131</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/ffess/">/kafedry/ffess/</a></td>
+<td><strong>частично</strong>. Руководитель и состав есть; сокращён блок документов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/kafedry">Кафедры</a>: Каталог кафедр карточками.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/kafedry/">/kafedry/</a></td>
+<td><strong>частично</strong>. 8 кафедр; сокращены документы и детали.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka">Наука</a>: Хаб раздела «Наука» с переходами в подразделы.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/nauka/">/nauka/</a></td>
+<td><strong>частично</strong>. Охват подразделов неполный.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo">Международная деятельность и сотрудничество</a>: Текстовая страница научного направления с документами.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/nauka/issledovaniya/">/nauka/issledovaniya/</a></td>
+<td><strong>частично</strong>. Партнёры, без полного исходного текста и переходов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/nauchno-issledovatelskaya-deyatelnost">Научно-исследовательская деятельность</a>: Текстовая страница научного направления с документами.</td>
+<td>200; планы 2023/2024; темы до 2027; 2</td>
+<td><a href="https://fateninc.github.io/v7/nauka/issledovaniya/">/nauka/issledovaniya/</a></td>
+<td><strong>частично</strong>. Лаборатории и исходные планы, нет части внешних переходов.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/studencheskie-nauchnye-kruzhki">Студенческие научные кружки</a>: Список студенческих научных кружков с планами работы в PDF.</td>
+<td>200; 2025–2026; 10</td>
+<td><a href="https://fateninc.github.io/v7/nauka/kruzhki/">/nauka/kruzhki/</a></td>
+<td><strong>частично</strong>. 10 кружков без оригинальных PDF.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/sborniki-materialov-konferentsij-i-seminarov">Сборники материалов конференций и семинаров</a>: Архив сборников конференций и семинаров в PDF.</td>
+<td>200; 2021, 2024–2026; 6</td>
+<td><a href="https://fateninc.github.io/v7/nauka/sborniki/">/nauka/sborniki/</a></td>
+<td><strong>перенесено полностью</strong>. Все 6 PDF, со старого хоста.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/nauka/nauchno-metodicheskij-tsentr-po-astronomii-i-fizike">Научно-методический центр по астрономии и астрофизике</a>: Текстовая страница научного направления с документами.</td>
+<td>200; не указана; 1</td>
+<td><a href="https://fateninc.github.io/v7/kontakty/">/kontakty/</a></td>
+<td><strong>частично</strong>. Контакт и внешний сайт, без страницы/положения центра.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/institut/informatsiya-dlya-prepodavatelej">Информация для преподавателей</a>: Огромная сводная таблица документов для преподавателей: 13 таблиц, сотни PDF и ссылок на Moodle.</td>
+<td>200; не указана; 703</td>
+<td><a href="https://fateninc.github.io/v7/prepodavatelyam/dokumenty/">/prepodavatelyam/dokumenty/</a></td>
+<td><strong>частично</strong>. 703 ссылки, но нет списка старост и email групп.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu">Абитуриенту</a>: Хаб для абитуриентов: карточки подразделов и анонс дня открытых дверей.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/">/abiturientu/</a></td>
+<td><strong>частично</strong>. Основные сценарии, не все исходные элементы.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/pravila-prijoma">Правила приёма</a>: Правила приёма: ссылки на документы (PDF, DOCX).</td>
+<td>200; 2025 в имени PDF СПО; 4</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/pravila/">/abiturientu/pravila/</a></td>
+<td><strong>частично</strong>. Нет DOCX графика и прямой ссылки на достоверный источник правил ПГУ.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/programmy-vstupitelnykh-ispytanij">Программы вступительных испытаний</a>: Программы вступительных испытаний в PDF.</td>
+<td>200; общий PDF 2024; 8</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/ispytaniya/">/abiturientu/ispytaniya/</a></td>
+<td><strong>перенесено полностью</strong>. Все 8 PDF-ссылок; исходный бакалаврский PDF 2024.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/chasto-zadavaemye-voprosy">Часто задаваемые вопросы</a>: FAQ: вопросы и ответы текстом, без аккордеона.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/">/abiturientu/</a></td>
+<td><strong>частично</strong>. Другая подборка вопросов; не копия FAQ.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki">Специальности и направления подготовки</a>: Каталог всех направлений: вкладки по уровням образования.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/">/napravleniya/</a></td>
+<td><strong>частично</strong>. 16/16 кодов, тексты переписаны.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat">Бакалавриат</a>: Список направлений одного уровня образования карточками.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/">/napravleniya/</a></td>
+<td><strong>перенесено полностью</strong>. Уровень есть в каталоге, отдельный старый хаб заменён фильтром.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/magistratura">Магистратура</a>: Список направлений одного уровня образования карточками.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/">/napravleniya/</a></td>
+<td><strong>перенесено полностью</strong>. Уровень есть в каталоге, отдельный старый хаб заменён фильтром.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/spetsialitet">Специалитет</a>: Список направлений одного уровня образования карточками.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Нет материалов на старой странице.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/spo">СПО</a>: Список направлений одного уровня образования карточками.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/">/napravleniya/</a></td>
+<td><strong>перенесено полностью</strong>. Уровень есть в каталоге, отдельный старый хаб заменён фильтром.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom">Знакомство с институтом</a>: Хаб: виртуальный тур и аудиогид.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>частично</strong>. Только тур, нет отдельного хаба/аудио.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur">Виртуальный тур</a>: Встроенный H5P (обзор).; H5P 2</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>частично</strong>. 9 встроенных сцен, обзор ID 2 отсутствует.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/1">Вход в корпус 1 ГОУ &quot;ПГУ им. Т.Г. Шевченко&quot;</a>: Отдельная сцена виртуального тура.; H5P 16</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 16.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/vkhod-v-korpus-2-gou-pgu-im-t-g-shevchenko">Вход в корпус 2 ГОУ &quot;ПГУ им. Т.Г. Шевченко&quot;</a>: Отдельная сцена виртуального тура.; H5P 3</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 3.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/kholl-korpusa-2-gou-pgu-im-t-g-shevchenko">Холл корпуса 2 ГОУ &quot;ПГУ им. Т.Г. Шевченко&quot;</a>: Отдельная сцена виртуального тура.; H5P 6</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 6.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/planetarij-nauchno-metodicheskogo-tsentra-gou-pgu-im-t-g-shevchenko">Планетарий научно-методического центра ГОУ &quot;ПГУ им Т. Г. Шевченко</a>: Отдельная сцена виртуального тура.; H5P 10</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 10.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/vkhod-v-korpus-8-gou-pgu-im-t-g-shevchenko">Вход в корпус 8 ГОУ &quot;ПГУ им. Т.Г. Шевченко&quot;</a>: Отдельная сцена виртуального тура.; H5P 4</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 4.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/territoriya-korpusa-8-fiziko-tekhnicheskogo-instituta-gou-pgu-im-t-g-shevchenko">Территория корпуса 8 физико-технического института ГОУ &quot;ПГУ им. Т.Г. Шевченко&quot;</a>: Отдельная сцена виртуального тура.; H5P 5</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 5.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/kabinet-direktora-fiziko-tekhnicheskogo-instituta-202-korpusa-8-stroenie-3">Кабинет директора физико-технического института #202 корпуса 8, строение 3</a>: Отдельная сцена виртуального тура.; H5P 9</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 9.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/auditoriya-306-korpusa-8-stroenie-3">Аудитория #306 корпуса 8, строение 3</a>: Отдельная сцена виртуального тура.; H5P 7</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 7.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur/auditoriya-309-korpusa-8-stroenie-3">Аудитория #309 корпуса 8, строение 3</a>: Отдельная сцена виртуального тура.; H5P 8</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/tur/">/abiturientu/tur/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Joomla H5P ID 8.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/audiogid">Аудиогид</a>: Пустой articleBody, нет аудио.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Пустая исходная статья.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu">Студенту</a>: Хаб для студентов: карточки подразделов.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/studentu/">/studentu/</a></td>
+<td><strong>частично</strong>. Основные разделы перенесены, полнота ниже.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/informatsiya">Информация</a>: Информация для студентов: документы и памятки.</td>
+<td>200; правила 2021; памятка 2024; тарифы 2025/2026; 4</td>
+<td><a href="https://fateninc.github.io/v7/studentu/spravki/">/studentu/spravki/</a></td>
+<td><strong>частично</strong>. 4/4 PDF, без модуля старых объявлений.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/zakaz-spravok-onlajn">Заказ справок онлайн</a>: Заказ справок онлайн: встроенная Яндекс Форма (iframe forms.yandex.ru).</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/studentu/spravki/">/studentu/spravki/</a></td>
+<td><strong>ссылка на старый сайт</strong>. Памятка локальная, кнопка открывает старую страницу.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie">Расписание</a>: Хаб расписаний: таблицы по факультетам со ссылками на файлы.</td>
+<td>200; не указана; 97</td>
+<td><a href="https://fateninc.github.io/v7/studentu/raspisanie/">/studentu/raspisanie/</a></td>
+<td><strong>частично</strong>. Ссылки на несколько разделов v7 и расписание групп.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij">Расписание занятий</a>: Выбор факультета для данного вида расписания.</td>
+<td>200; не указана; 52</td>
+<td><a href="https://fateninc.github.io/v7/studentu/raspisanie/">/studentu/raspisanie/</a></td>
+<td><strong>частично</strong>. Официальные и заочные источники, без части временных PDF.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/fmf">ФМФ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; учебный год 2026–2027; 10</td>
+<td><a href="https://fateninc.github.io/v7/studentu/raspisanie/">/studentu/raspisanie/</a></td>
+<td><strong>частично</strong>. Официальные и заочные источники, без части временных PDF.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/itf">ИТФ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; учебный год 2026–2027; 17</td>
+<td><a href="https://fateninc.github.io/v7/studentu/raspisanie/">/studentu/raspisanie/</a></td>
+<td><strong>частично</strong>. Официальные и заочные источники, без части временных PDF.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/fiivt">ФИиВТ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; учебный год 2026–2027; 13</td>
+<td><a href="https://fateninc.github.io/v7/studentu/raspisanie/">/studentu/raspisanie/</a></td>
+<td><strong>частично</strong>. Официальные и заочные источники, без части временных PDF.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/fspo">ФСПО</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; учебный год 2026–2027; 12</td>
+<td><a href="https://fateninc.github.io/v7/studentu/raspisanie/">/studentu/raspisanie/</a></td>
+<td><strong>частично</strong>. Официальные и заочные источники, без части временных PDF.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov">Расписание зачётов и экзаменов</a>: Выбор факультета для данного вида расписания.</td>
+<td>200; не указана; 37</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sessiya/">/studentu/sessiya/</a></td>
+<td><strong>частично</strong>. События извлечены из части источников; см. сверку ниже.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/itf">ИТФ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; зима 2026–2027; 14</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sessiya/">/studentu/sessiya/</a></td>
+<td><strong>частично</strong>. События извлечены из части источников; см. сверку ниже.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/fmf">ФМФ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; зима 2026–2027; 8</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sessiya/">/studentu/sessiya/</a></td>
+<td><strong>частично</strong>. События извлечены из части источников; см. сверку ниже.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/fiivt">ФИиВТ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; зима 2026–2027; 8</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sessiya/">/studentu/sessiya/</a></td>
+<td><strong>частично</strong>. События извлечены из части источников; см. сверку ниже.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/fspo">ФСПО</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; зима 2026–2027; 7</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sessiya/">/studentu/sessiya/</a></td>
+<td><strong>частично</strong>. События извлечены из части источников; см. сверку ниже.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zvonkov">Расписание звонков</a>: Расписание звонков.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/studentu/">/studentu/</a></td>
+<td><strong>перенесено полностью</strong>. Все 16 интервалов звонков через диалог.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya">График проведения</a>: Выбор факультета для данного вида расписания.</td>
+<td>200; не указана; 8</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>перенесено полностью</strong>. PDF источников все; вывод по группе.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya/itf">ИТФ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; не указана; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>перенесено полностью</strong>. PDF источников все; вывод по группе.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya/fiivt">ФИиВТ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; не указана; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>перенесено полностью</strong>. PDF источников все; вывод по группе.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya/fspo">ФСПО</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; не указана; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>перенесено полностью</strong>. PDF источников все; вывод по группе.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya/fmf">ФМФ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; не указана; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>перенесено полностью</strong>. PDF источников все; вывод по группе.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej">График ликвидации задолженностей</a>: Выбор факультета для данного вида расписания.</td>
+<td>200; не указана; 8</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>частично</strong>. Не все исходные файлы доступны из v7.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej/itf">ИТФ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; не указана; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>частично</strong>. Не все исходные файлы доступны из v7.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej/fiivt">ФИиВТ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; не указана; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>частично</strong>. Не все исходные файлы доступны из v7.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej/fspo">ФСПО</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; не указана; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>частично</strong>. Не все исходные файлы доступны из v7.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej/fmf">ФМФ</a>: Расписание одного факультета (ИТФ, ФИиВТ, ФМФ, ФСПО): таблица файлов.</td>
+<td>200; не указана; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/sroki/">/studentu/sroki/</a></td>
+<td><strong>частично</strong>. Не все исходные файлы доступны из v7.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya">Государственная итоговая аттестация</a>: Государственная итоговая аттестация: расписание и программы.</td>
+<td>200; не указана; 37</td>
+<td><a href="https://fateninc.github.io/v7/studentu/gia/">/studentu/gia/</a></td>
+<td><strong>частично</strong>. Локальная выборка СПО, нет дерева программ.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/raspisanie-gia">Расписание ГИА</a>: Государственная итоговая аттестация: расписание и программы.</td>
+<td>200; 2026–2027; 37</td>
+<td><a href="https://fateninc.github.io/v7/studentu/gia/">/studentu/gia/</a></td>
+<td><strong>частично</strong>. События СПО; исходная страница включает зимние сессии, в v7 они отдельно.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia">Программы ГИА</a>: Государственная итоговая аттестация: расписание и программы.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Дерево пустых кафедральных страниц не перенесено.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia/kafedra-avtomatizirovannykh-tekhnologij-i-promyshlennykh-kompleksov">Кафедра индустриальных технологий и машиноведения</a>: Только название кафедры, без документов.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Кафедральная статья, документов нет.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia/kafedra-vysshej-i-prikladnoj-matematiki-i-informatiki">Кафедра высшей и прикладной математики и информатики</a>: Только название кафедры, без документов.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Кафедральная статья, документов нет.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia/kafedra-integrirovannykh-kompyuternykh-tekhnologij-i-sistem">Кафедра интегрированных компьютерных технологий и систем</a>: Только название кафедры, без документов.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Кафедральная статья, документов нет.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia/kafedra-informatsionnykh-tekhnologij">Кафедра информационных технологий</a>: Только название кафедры, без документов.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Кафедральная статья, документов нет.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia/kafedra-programmnogo-obespecheniya-vychislitelnoj-tekhniki">Кафедра программного обеспечения вычислительной техники</a>: Только название кафедры, без документов.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Кафедральная статья, документов нет.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia/kafedra-fundamentalnoj-fiziki-elektroniki-i-sistem-svyazi">Кафедра фундаментальной физики, электроники и систем связи</a>: Только название кафедры, без документов.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Кафедральная статья, документов нет.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia/kafedra-elektrotekhnicheskogo-oborudovaniya">Кафедра электротехнического оборудования</a>: Только название кафедры, без документов.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Кафедральная статья, документов нет.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/gosudarstvennaya-itogovaya-attestatsiya/programmy-gia/kafedra-elektroenergetiki-i-elektrotekhniki">Кафедра электроэнергетики и электротехники</a>: Только название кафедры, без документов.</td>
+<td>200; не указана; 0</td>
+<td>—</td>
+<td><strong>нет</strong>. Кафедральная статья, документов нет.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/uchebno-metodicheskie-posobiya">Учебно-методические пособия</a>: Информационная страница для студентов с документами.</td>
+<td>200; не указана; 201</td>
+<td><a href="https://fateninc.github.io/v7/studentu/posobiya/">/studentu/posobiya/</a></td>
+<td><strong>частично</strong>. 200/201 URL; нет нового пособия ВПМИ.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/kalendarnyj-grafik-uchebnogo-protsessa">Календарный график учебного процесса</a>: Информационная страница для студентов с документами.</td>
+<td>200; 2026–2027; 5</td>
+<td><a href="https://fateninc.github.io/v7/studentu/kalendar/">/studentu/kalendar/</a></td>
+<td><strong>перенесено полностью</strong>. 5/5 исходных PDF со старого хоста.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/studentu/vospitatelnaya-rabota">Воспитательная работа</a>: Информационная страница для студентов с документами.</td>
+<td>200; 2024–2025; 2</td>
+<td><a href="https://fateninc.github.io/v7/studentu/vospitatelnaya/">/studentu/vospitatelnaya/</a></td>
+<td><strong>частично</strong>. Из двух PDF остался план, нет списка кураторов и старост.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya">Фотогалерея</a>: Фотогалерея.</td>
+<td>200; 06.2024–11.2025 по фото; 0</td>
+<td><a href="https://fateninc.github.io/v7/foto/">/foto/</a></td>
+<td><strong>частично</strong>. 12 альбомов; фотографии со старого хоста.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/shkolnikam">Школьникам</a>: Раздел для школьников: олимпиады, кружки.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/shkolnikam/">/shkolnikam/</a></td>
+<td><strong>частично</strong>. Сжатый текст, прямая регистрация и ссылка на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/zadat-vopros">Задать вопрос</a>: Форма «Задать вопрос».</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/kontakty/#vopros">/kontakty/#vopros</a></td>
+<td><strong>частично</strong>. Вместо гостевой книги — mailto.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/kontakty">Контакты</a>: Контакты: адреса, телефоны, карта.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/kontakty/">/kontakty/</a></td>
+<td><strong>частично</strong>. Шесть строк в таблице; кафедры вынесены отдельно.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/novosti-i-sobytiya">Новости и события</a>: Лента новостей с пагинацией.</td>
+<td>200; 10.04.2023–22.12.2026; 0</td>
+<td><a href="https://fateninc.github.io/v7/novosti/">/novosti/</a></td>
+<td><strong>частично</strong>. 270/271, нет статьи от 22.12; фотографии со старого хоста.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/01-03-02-prikladnaya-matematika-i-informatika">01.03.02 Прикладная математика и информатика</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/01-03-02/">/napravleniya/01-03-02/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/09-03-01-informatika-i-vychislitelnaya-tekhnika">09.03.01 Информатика и вычислительная техника</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/09-03-01/">/napravleniya/09-03-01/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/09-03-02-informatsionnye-sistemy-i-tekhnologii">09.03.02 Информационные системы и технологии</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/09-03-02/">/napravleniya/09-03-02/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/09-03-04-programmnaya-inzheneriya">09.03.04 Программная инженерия</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/09-03-04/">/napravleniya/09-03-04/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/11-03-02-infokommunikatsionnye-tekhnologii-i-sistemy-svyazi">11.03.02 Инфокоммуникационные технологии и системы связи</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/11-03-02/">/napravleniya/11-03-02/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/13-03-02-elektroenergetika-i-elektrotekhnika">13.03.02 Электроэнергетика и электротехника</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/13-03-02/">/napravleniya/13-03-02/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/15-03-04-avtomatizatsiya-tekhnologicheskikh-protsessov-i-proizvodstv">15.03.04 Автоматизация технологических процессов и производств</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/15-03-04/">/napravleniya/15-03-04/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/23-03-03-ekspluatatsiya-transportno-tekhnologicheskikh-mashin-i-kompleksov">23.03.03 Эксплуатация транспортно-технологических машин и комплексов</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/23-03-03/">/napravleniya/23-03-03/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat/44-03-05-pedagogicheskoe-obrazovanie-s-dvumya-profilyami-podgotovki">44.03.05 Педагогическое образование с двумя профилями подготовки</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/44-03-05/">/napravleniya/44-03-05/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/magistratura/09-04-02-informatsionnye-sistemy-i-tekhnologii">09.04.02 Информационные системы и технологии</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/09-04-02/">/napravleniya/09-04-02/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/magistratura/13-04-02-elektroenergetika-i-elektrotekhnika">13.04.02 Электроэнергетика и электротехника</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/13-04-02/">/napravleniya/13-04-02/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/magistratura/23-04-03-ekspluatatsiya-transportno-tekhnologicheskikh-mashin-i-kompleksov">23.04.03 Эксплуатация транспортно-технологических машин и комплексов</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/23-04-03/">/napravleniya/23-04-03/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/spo/09-02-01-kompyuternye-sistemy-i-kompleksy">09.02.01 Компьютерные системы и комплексы</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/09-02-01/">/napravleniya/09-02-01/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/spo/13-02-07-elektrosnabzhenie">13.02.07 Электроснабжение</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/13-02-07/">/napravleniya/13-02-07/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/spo/13-02-11-ekspluatatsiya-i-obsluzhivanie-elektricheskogo-i-elektromekhanicheskogo-oborudovaniya-po-otraslyam">13.02.13 Эксплуатация и обслуживание электрического и электромеханического оборудования (по отраслям)</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/13-02-13/">/napravleniya/13-02-13/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/spo/15-02-18-tekhnicheskaya-ekspluatatsiya-i-obsluzhivanie-robotizirovannogo-proizvodstva-po-otraslyam">15.02.18 Техническая эксплуатация и обслуживание роботизированного производства (по отраслям)</a>: Карточка направления: код, профиль, формы и сроки обучения, экзамены.</td>
+<td>200; не указана; 0</td>
+<td><a href="https://fateninc.github.io/v7/napravleniya/15-02-18/">/napravleniya/15-02-18/</a></td>
+<td><strong>частично</strong>. Код сохранён; описание переработано, ссылка на источник.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/applicant/rules-of-admission">/applicant/rules-of-admission</a>: Устаревший путь, HTTP 404.</td>
+<td>404; —; —</td>
+<td><a href="https://fateninc.github.io/v7/abiturientu/pravila/">/abiturientu/pravila/</a></td>
+<td><strong>частично</strong>. Устаревший альтернативный адрес; см. текущие правила ФТИ.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/robots.txt">/robots.txt</a>: Crawl-delay 10; Sitemap не указан.</td>
+<td>200; —; —</td>
+<td>—</td>
+<td><strong>нет</strong>. Не контентная страница.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/sitemap.xml">/sitemap.xml</a>: Стандартный URL карты сайта.</td>
+<td>404; —; —</td>
+<td>—</td>
+<td><strong>нет</strong>. Карта не найдена.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur?view=article&id=189:planetarij-nauchno-metodicheskogo-tsentrp-gou-pgu-im-t-g-shevchenko-2&catid=28">Планетарий — вторая сцена</a>; H5P 11</td>
+<td>200; дата не указана</td>
+<td>—</td>
+<td><strong>нет</strong></td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur?view=article&id=192:otskit-it-kvantum-kovorking&catid=28">ИТ-Квантум — коворкинг</a>; H5P 14</td>
+<td>200; дата не указана</td>
+<td>—</td>
+<td><strong>нет</strong></td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/abiturientu/znakomstvo-s-institutom/virtualnyj-tur?view=article&id=193:otskit-it-kvantum-it-kvantum&catid=28">ИТ-Квантум</a>; H5P 15</td>
+<td>200; дата не указана</td>
+<td>—</td>
+<td><strong>нет</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Итог выборки.</strong> HTTP по строкам основной таблицы (без отдельного перечня дополнительных сцен): 200: 107, 404: 2. Среди проверенных HTML — 2260 вхождений ссылок на файлы, <strong>1082 уникальных URL</strong>. В это число не включены статьи новостей/альбомов и дубли категорий Joomla. По хостам: <code>abitur.spsu.ru</code> — 7, <code>fti.spsu.ru</code> — 30, <code>moodle.spsu.ru</code> — 1041, <code>spsu.ru</code> — 4.</p>
+<h3>Фотоальбомы</h3>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Альбом Joomla</th>
+<th>HTTP / фотографий в исходнике</th>
+<th>Альбом v7</th>
+<th>Покрытие</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/iyun">Июнь 2024</a></td>
+<td>200; 27 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2024&month=%D0%98%D1%8E%D0%BD%D1%8C">Июнь 2024</a> (27 фото)</td>
+<td><strong>частично</strong>. 27/27 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/sentyabr">Сентябрь 2024</a></td>
+<td>200; 53 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2024&month=%D0%A1%D0%B5%D0%BD%D1%82%D1%8F%D0%B1%D1%80%D1%8C">Сентябрь 2024</a> (53 фото)</td>
+<td><strong>частично</strong>. 53/53 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/oktyabr">Октябрь 2024</a></td>
+<td>200; 16 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2024&month=%D0%9E%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C">Октябрь 2024</a> (16 фото)</td>
+<td><strong>частично</strong>. 16/16 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/noyabr">Ноябрь 2024</a></td>
+<td>200; 35 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2024&month=%D0%9D%D0%BE%D1%8F%D0%B1%D1%80%D1%8C">Ноябрь 2024</a> (35 фото)</td>
+<td><strong>частично</strong>. 35/35 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/dekabr">Декабрь 2024</a></td>
+<td>200; 3 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2024&month=%D0%94%D0%B5%D0%BA%D0%B0%D0%B1%D1%80%D1%8C">Декабрь 2024</a> (3 фото)</td>
+<td><strong>частично</strong>. 3/3 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/fevral">Февраль 2025</a></td>
+<td>200; 8 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2025&month=%D0%A4%D0%B5%D0%B2%D1%80%D0%B0%D0%BB%D1%8C">Февраль 2025</a> (8 фото)</td>
+<td><strong>частично</strong>. 8/8 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/mart">Март 2025</a></td>
+<td>200; 3 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2025&month=%D0%9C%D0%B0%D1%80%D1%82">Март 2025</a> (3 фото)</td>
+<td><strong>частично</strong>. 3/3 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/aprel">Апрель 2025</a></td>
+<td>200; 8 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2025&month=%D0%90%D0%BF%D1%80%D0%B5%D0%BB%D1%8C">Апрель 2025</a> (8 фото)</td>
+<td><strong>частично</strong>. 8/8 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/iyun-2025">Июнь 2025</a></td>
+<td>200; 9 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2025&month=%D0%98%D1%8E%D0%BD%D1%8C">Июнь 2025</a> (9 фото)</td>
+<td><strong>частично</strong>. 9/9 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/sentyabr-2025">Сентябрь 2025</a></td>
+<td>200; 6 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2025&month=%D0%A1%D0%B5%D0%BD%D1%82%D1%8F%D0%B1%D1%80%D1%8C">Сентябрь 2025</a> (6 фото)</td>
+<td><strong>частично</strong>. 6/6 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/otyabr-2025">Октябрь 2025</a></td>
+<td>200; 9 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2025&month=%D0%9E%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8C">Октябрь 2025</a> (9 фото)</td>
+<td><strong>частично</strong>. 9/9 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+<tr>
+<td><a href="https://fti.spsu.ru/fotogalereya/noyabri-2025">Ноябрь 2025</a></td>
+<td>200; 37 фото</td>
+<td><a href="https://fateninc.github.io/v7/foto/?year=2025&month=%D0%9D%D0%BE%D1%8F%D0%B1%D1%80%D1%8C">Ноябрь 2025</a> (37 фото)</td>
+<td><strong>частично</strong>. 37/37 оригиналов совпали по URL; файлы на Joomla.</td>
+</tr>
+</tbody></table></div>
+<h3>Исходники расписания по факультетам</h3>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Раздел старого сайта</th>
+<th align="right">ИТФ (v7/старый)</th>
+<th align="right">ФИВТ</th>
+<th align="right">ФМФ</th>
+<th align="right">ФСПО</th>
+<th align="right">Итого</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Занятия</td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/itf">11/17</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/fiivt">9/13</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/fmf">6/10</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/zanyatij/fspo">5/12</a></td>
+<td align="right"><strong>31/52</strong></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/itf">7/14</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/fiivt">4/8</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/fmf">3/8</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/raspisanie-zachjotov-i-ekzamenov/fspo">7/7</a></td>
+<td align="right"><strong>21/37</strong></td>
+</tr>
+<tr>
+<td>Модули/курсовые</td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya/itf">2/2</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya/fiivt">2/2</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya/fmf">2/2</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-provedeniya/fspo">2/2</a></td>
+<td align="right"><strong>8/8</strong></td>
+</tr>
+<tr>
+<td>Ликвидация задолженностей</td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej/itf">2/2</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej/fiivt">0/2</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej/fmf">0/2</a></td>
+<td align="right"><a href="https://fti.spsu.ru/studentu/raspisanie/grafik-likvidatsii-zadolzhennostej/fspo">0/2</a></td>
+<td align="right"><strong>2/8</strong></td>
+</tr>
+</tbody></table></div>
+<h3>Срочные пропуски: прямые PDF</h3>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Раздел</th>
+<th>Факультет</th>
+<th>Файл из Joomla, не найденный в данных v7</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Занятия</td>
+<td>СПО</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40489/mod_data/content/2307801/1%20%D0%BA%D1%83%D1%80%D1%81%20%D0%A4%D0%A1%D0%9F%D0%9E_.pdf">1-курс | Очная | Среднее профессиональное образование - СПО | 2-полугодие</a></td>
+</tr>
+<tr>
+<td>Занятия</td>
+<td>СПО</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40489/mod_data/content/2307810/2%20%D0%BA%D1%83%D1%80%D1%81%20%D0%A4%D0%A1%D0%9F%D0%9E_.pdf">2-курс | Очная | Среднее профессиональное образование - СПО | 2-полугодие</a></td>
+</tr>
+<tr>
+<td>Занятия</td>
+<td>СПО</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40489/mod_data/content/2307819/3%20%D0%BA%D1%83%D1%80%D1%81%20%D0%A4%D0%A1%D0%9F%D0%9E_.pdf">3-курс | Очная | Среднее профессиональное образование - СПО | 2-полугодие</a></td>
+</tr>
+<tr>
+<td>Занятия</td>
+<td>СПО</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40489/mod_data/content/2307828/4%20%D0%BA%D1%83%D1%80%D1%81%20%D0%A4%D0%A1%D0%9F%D0%9E_.pdf">4-курс | Очная | Среднее профессиональное образование - СПО | 2-полугодие</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ИТФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2306601/%D0%98%D0%A2%D0%A4%20%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%BA%D0%BE%D0%BD%D1%81%20%D0%93%D0%98%D0%90%20%D0%B7%D0%B8%D0%BC%D0%B0.pdf">5-курс | Обзорная лекция | Заочная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ИТФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2306611/%D0%98%D0%A2%D0%A4%20%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%93%D0%90%D0%98%20%D0%B7%D0%B8%D0%BC%D0%B0.pdf">5-курс | Расписание ГАИ | Заочная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ИТФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308489/%D0%98%D0%A2%D0%A4%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%201%20%D0%BA%D1%83%D1%80%D1%81.pdf">1-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ИТФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308499/%D0%98%D0%A2%D0%A4%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%202%20%D0%BA%D1%83%D1%80%D1%81.pdf">2-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ИТФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308509/%D0%98%D0%A2%D0%A4%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%203%20%D0%BA%D1%83%D1%80%D1%81.pdf">3-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ИТФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308519/%D0%98%D0%A2%D0%A4%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%204%20%D0%BA%D1%83%D1%80%D1%81.pdf">4-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ИТФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308529/%D0%98%D0%A2%D0%A4%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D1%81%D0%BF%D0%B5%D1%86%204%20%D0%BA%D1%83%D1%80%D1%81.pdf">4-курс | Экзамен | Очная | Специалитет | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФИВТ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308449/%D0%98%D0%92%D0%A2%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%201%20%D0%BA%D1%83%D1%80%D1%81.pdf">1-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФИВТ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308459/%D0%98%D0%92%D0%A2%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%202%20%D0%BA%D1%83%D1%80%D1%81.pdf">2-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФИВТ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308469/%D0%98%D0%92%D0%A2%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%203%20%D0%BA%D1%83%D1%80%D1%81.pdf">3-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФИВТ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2308479/%D0%98%D0%92%D0%A2%20%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%20%D0%B1%D0%B0%D0%BA%204%20%D0%BA%D1%83%D1%80%D1%81.pdf">4-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФМФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2268255/%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B7%D0%B0%D1%87%D1%91%D1%82%D0%BE%D0%B2%20%D0%A4%D0%9C%D0%A4%204%20%D0%BA%D1%83%D1%80%D1%81_.pdf">4-курс | Зачёт | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФМФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2296563/%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%8D%D0%BA%D0%B7%20%D0%A4%D0%9C%D0%A4%201%20%D0%BA%D1%83%D1%80%D1%81.pdf">1-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФМФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2296573/%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%8D%D0%BA%D0%B7%20%D0%A4%D0%9C%D0%A4%202%20%D0%BA%D1%83%D1%80%D1%81.pdf">2-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФМФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2296583/%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%8D%D0%BA%D0%B7%20%D0%A4%D0%9C%D0%A4%203%20%D0%BA%D1%83%D1%80%D1%81.pdf">3-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+<tr>
+<td>Зачёты и экзамены</td>
+<td>ФМФ</td>
+<td><a href="https://moodle.spsu.ru/pluginfile.php/40490/mod_data/content/2296593/%D0%A0%D0%B0%D1%81%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%8D%D0%BA%D0%B7%20%D0%A4%D0%9C%D0%A4%204%20%D0%BA%D1%83%D1%80%D1%81.pdf">4-курс | Экзамен | Очная | Бакалавриат | Зимняя сессия</a></td>
+</tr>
+</tbody></table></div>
+<h3>Прямые внешние переходы в основном тексте</h3>
+<p>Ниже — внешние HTML/другие переходы из основной области проверенных страниц, без Moodle, скачиваний и повторов одних и тех же пунктов меню. HTTP не проверялся для каждого адреса. Только перечисленные выше целевые проверки дают подтверждение содержимого.</p>
+<ul>
+<li><code>abitur.spsu.ru</code> — 1 разных URL: <a href="http://abitur.spsu.ru/rules">Правила приема в Приднестровский государственный университет им. Т.Г. Шевченко</a> из <a href="https://fti.spsu.ru/abiturientu/pravila-prijoma">/abiturientu/pravila-prijoma</a>.</li>
+<li><code>bmstu.ru</code> — 1 разных URL: <a href="https://bmstu.ru/">Московский государственный технический университет им. Н.Э. Баумана</a> из <a href="https://fti.spsu.ru/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo">/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo</a>.</li>
+<li><code>miet.ru</code> — 1 разных URL: <a href="https://miet.ru/">Национальный исследовательский университет «Московский институт электронной техники»</a> из <a href="https://fti.spsu.ru/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo">/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo</a>.</li>
+<li><code>msu.ru</code> — 1 разных URL: <a href="https://msu.ru/">Московский государственный университет</a> из <a href="https://fti.spsu.ru/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo">/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo</a>.</li>
+<li><code>observatory.spsu.ru</code> — 1 разных URL: <a href="http://observatory.spsu.ru">Перейти</a> из <a href="https://fti.spsu.ru/institut/nauka/nauchno-metodicheskij-tsentr-po-astronomii-i-fizike">/institut/nauka/nauchno-metodicheskij-tsentr-po-astronomii-i-fizike</a>.</li>
+<li><code>spsu.ru</code> — 2 разных URL: <a href="http://spsu.ru/science/nir/nauchno-issledovatelskie-laboratorii">Государственный заказ на проведение НИОКТР</a> из <a href="https://fti.spsu.ru/institut/nauka/nauchno-issledovatelskaya-deyatelnost">/institut/nauka/nauchno-issledovatelskaya-deyatelnost</a>; <a href="http://spsu.ru/science/nauchno-izdatelskaya-deyatelnost/vestnik-pgu">Вестник Приднестровского университета</a> из <a href="https://fti.spsu.ru/institut/nauka/nauchno-issledovatelskaya-deyatelnost">/institut/nauka/nauchno-issledovatelskaya-deyatelnost</a>.</li>
+<li><code>t.me</code> — 1 разных URL: <a href="https://t.me/PguTelegramChatBot">/PguTelegramChatBot</a> из <a href="https://fti.spsu.ru/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat">/abiturientu/spetsialnosti-i-napravleniya-podgotovki/bakalavriat</a>.</li>
+<li><code>www.asm.md</code> — 1 разных URL: <a href="https://www.asm.md/">Академия наук Молдовы</a> из <a href="https://fti.spsu.ru/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo">/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo</a>.</li>
+<li><code>www.keldysh.ru</code> — 1 разных URL: <a href="https://www.keldysh.ru/">Институт прикладной математики им. М. В. Келдыша РАН</a> из <a href="https://fti.spsu.ru/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo">/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo</a>.</li>
+<li><code>www.phoca.cz</code> — 1 разных URL: <a href="http://www.phoca.cz/phocaguestbook">Phoca Guestbook</a> из <a href="https://fti.spsu.ru/zadat-vopros">/zadat-vopros</a>.</li>
+<li><code>www.tu-bryansk.ru</code> — 1 разных URL: <a href="https://www.tu-bryansk.ru/index.php">Брянский государственный технический университет</a> из <a href="https://fti.spsu.ru/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo">/institut/nauka/mezhdunarodnaya-deyatelnost-i-sotrudnichestvo</a>.</li>
+</ul>
+<h3>Выборочные GET по ресурсам Joomla</h3>
+<ul>
+<li><a href="https://fti.spsu.ru/index.php?option=com_h5p&view=contents&task=h5p_embed&id=4">первая панорама v7</a>: 200, <code>text/html; charset=UTF-8</code>.</li>
+<li><a href="https://fti.spsu.ru/images/files/Prog_fti_2024.pdf">программа вступительных испытаний</a>: 200, <code>application/pdf</code>; сигнатура файла подтверждена.</li>
+<li><a href="https://fti.spsu.ru/images/students/2026-2027/Grafik_2026_2027.pdf">чётность недель 2026–2027</a>: 200, <code>application/pdf</code>; сигнатура файла подтверждена.</li>
+<li><a href="https://fti.spsu.ru/images/nauka/almalah_2026.pdf">сборник 2026</a>: 200, <code>application/pdf</code>; сигнатура файла подтверждена.</li>
+<li><a href="https://fti.spsu.ru/images/news/2025/11/04/IMG_8025.jpg">оригинал из альбома ноября 2025</a>: 200, <code>image/jpeg</code>; сигнатура файла подтверждена.</li>
+<li><a href="https://fti.spsu.ru/cache/jw_sig/jw_sig_cache_591d078d35_img_8025.jpg">миниатюра из альбома ноября 2025</a>: 200, <code>image/jpeg</code>; сигнатура файла подтверждена.</li>
+<li><a href="https://fti.spsu.ru/novosti-i-sobytiya/kontsert-ko-dnyu-profsoyuznika">первая публикация по datePublished</a>: 200, <code>text/html; charset=utf-8</code>; <code>datePublished</code>: 2023-04-10T13:48:02+03:00.</li>
+</ul>
+</body></html>
